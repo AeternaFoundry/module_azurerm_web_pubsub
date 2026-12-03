@@ -48,6 +48,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.web_pubsubs : (
+        can(regex("^[a-zA-Z][-a-zA-Z0-9]{1,61}[a-zA-Z0-9]$", v.name))
+      )
+    ])
+    error_message = "The web pubsub name can contain only letters, numbers and hyphens. The first character must be a letter. The last character must be a letter or number. The value must be between 3 and 63 characters long."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.web_pubsubs : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -72,6 +80,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.web_pubsubs : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.web_pubsubs : (
         contains(["Premium_P1", "Premium_P2", "Standard_S1", "Free_F1"], v.sku)
       )
     ])
@@ -88,11 +104,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.web_pubsubs : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.web_pubsubs : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
